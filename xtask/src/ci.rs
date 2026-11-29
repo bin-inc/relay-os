@@ -259,11 +259,15 @@ mod tests {
     /// command the user types runs as a program, so the kernel does not
     /// link the shell, not even through another crate (`relay-rt` depends
     /// on it): the resolved graph is walked from the kernel over its normal
-    /// and build dependencies.
+    /// and build dependencies. The graph is the one for the kernel's
+    /// target: offline, the graph of every platform needs crates a Linux
+    /// build never downloads (`anstyle-wincon`, Windows only), which a
+    /// fresh CI cache lacks.
     #[test]
     fn the_kernel_does_not_depend_on_the_shell() {
         let out = crate::util::cargo()
             .args(["metadata", "--format-version", "1", "--offline"])
+            .args(["--filter-platform", crate::config::KERNEL_TARGET])
             .output()
             .unwrap();
         assert!(
