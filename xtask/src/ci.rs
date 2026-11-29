@@ -258,16 +258,22 @@ mod tests {
     /// The user-space gate's definition of done (§1.4 item 3): every
     /// command the user types runs as a program, so the kernel does not
     /// link the shell, not even through another crate (`relay-rt` depends
-    /// on it): the resolved graph is walked from the kernel over its normal
-    /// and build dependencies. The graph is the one for the kernel's
-    /// target: offline, the graph of every platform needs crates a Linux
-    /// build never downloads (`anstyle-wincon`, Windows only), which a
-    /// fresh CI cache lacks.
+    /// on it): the workspace's crates are walked from the kernel over their
+    /// normal and build dependencies, for every target. Only a workspace
+    /// crate can depend on `shell`, so the walk reads the workspace's own
+    /// manifests (`--no-deps`): resolving the whole graph offline needs
+    /// every crate of the lock file on disk, which CI downloads only when a
+    /// build needs it.
     #[test]
     fn the_kernel_does_not_depend_on_the_shell() {
         let out = crate::util::cargo()
-            .args(["metadata", "--format-version", "1", "--offline"])
-            .args(["--filter-platform", crate::config::KERNEL_TARGET])
+            .args([
+                "metadata",
+                "--format-version",
+                "1",
+                "--offline",
+                "--no-deps",
+            ])
             .output()
             .unwrap();
         assert!(
@@ -276,35 +282,21 @@ mod tests {
             String::from_utf8_lossy(&out.stderr)
         );
         let meta: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
-        let name = |id: &serde_json::Value| {
-            meta["packages"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|p| p["id"] == *id)
-                .map(|p| p["name"].as_str().unwrap().to_string())
-                .unwrap()
-        };
-        let nodes = meta["resolve"]["nodes"].as_array().unwrap();
-        let kernel = nodes
-            .iter()
-            .find(|n| name(&n["id"]) == "relay-kernel")
-            .expect("the kernel is a package");
-        let (mut todo, mut seen) = (vec![kernel], Vec::new());
-        while let Some(node) = todo.pop() {
-            for dep in node["deps"].as_array().unwrap() {
-                let linked = dep["dep_kinds"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .any(|k| k["kind"].is_null() || k["kind"] == "build");
-                if linked && !seen.contains(&dep["pkg"]) {
-                    seen.push(dep["pkg"].clone());
-                    todo.push(nodes.iter().find(|n| n["id"] == dep["pkg"]).unwrap());
+        let packages = meta["packages"].as_array().unwrap();
+        let package = |name: &str| packages.iter().find(|p| p["name"] == name);
+        let kernel = package("relay-kernel").expect("the kernel is a package");
+        let (mut todo, mut deps) = (vec![kernel], Vec::<String>::new());
+        while let Some(p) = todo.pop() {
+            for dep in p["dependencies"].as_array().unwrap() {
+                let linked = dep["kind"].is_null() || dep["kind"] == "build";
+                let name = dep["name"].as_str().unwrap();
+                if linked && !deps.iter().any(|d| d == name) {
+                    deps.push(name.into());
+                    // A crate outside the workspace cannot depend on one in it.
+                    todo.extend(package(name));
                 }
             }
         }
-        let deps: Vec<String> = seen.iter().map(name).collect();
         assert!(
             deps.contains(&"vfs".into()),
             "the kernel's dependencies: {deps:?}"
