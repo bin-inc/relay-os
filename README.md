@@ -198,7 +198,7 @@ If you like the project, you can
 | `.github/` | CI workflow, Dependabot configuration, pull-request and issue templates (`ISSUE_TEMPLATE/`) and the sponsor button (`FUNDING.yml`) |
 | `.cargo/config.toml`, `rust-toolchain.toml` | The `cargo xtask` alias and static relocation for everything built for `x86_64-unknown-none` (the kernel and the programs); the pinned Rust toolchain and targets |
 | `CONTRIBUTING.md` | Commit-message and pull-request rules |
-| `AGENTS.md` | Context and working rules for AI coding agents (`CLAUDE.md` points Claude Code at it) |
+| `AGENTS.md` | Context and working rules for AI coding agents |
 | `SECURITY.md` | How to report a vulnerability, and the versions that get fixes |
 | `CODE_OF_CONDUCT.md` | The Contributor Covenant, and how to report a breach of it |
 | `LICENSE-MIT`, `LICENSE-APACHE` | The two licenses the code is offered under (see [License](#license)) |
