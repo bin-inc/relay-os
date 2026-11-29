@@ -142,13 +142,13 @@ send jobs
 expect \Ajobs\nroot@relay:\S+# $
 # Nor does one a background script starts: it ends before its prompt, so
 # the screen shows the script's trace and this shell's one prompt
-# (milestone 3, plan 4).
+# (milestone 3, plan 4). The trace may come before the job's `[1] N`, the
+# script starting before the shell prints it, or after it.
 send echo sh > /root/k.sh
 expect root@relay:~# $
 send sh /root/k.sh &
-expect \n\[1\] \d+\n
+expect \n(\+ sh\n\[1\] \d+\n(\[1\]\+  Done {20}sh /root/k\.sh\n)?root@relay:~# |\[1\] \d+\n(root@relay:~# \+ sh\n|\+ sh\n(\[1\]\+  Done {20}sh /root/k\.sh\n)?root@relay:~# ))$
 alive 1
-expect \A(root@relay:~# \+ sh\n|\+ sh\n(\[1\]\+  Done {20}sh /root/k\.sh\n)?root@relay:~# )$
 send-ahead echo next
 expect \Aecho next\nnext\n(\[1\]\+  Done {20}sh /root/k\.sh\n)?root@relay:\S+# $
 send jobs
