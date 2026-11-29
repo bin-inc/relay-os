@@ -24,8 +24,11 @@ jobs, scripts with arguments and variables, lists (`;`, `&&`, `||`, `!`),
 compound commands too), exported variables, `A=1 cmd`, `cd -` with
 `HOME`, `PWD` and `OLDPWD`, and eight built-ins (`cd`, `exit`, `export`,
 `help`, `jobs`, `kill`, `unset`, `wait`). Every other command is a
-program, `test`, `[` and `env` too. The next gate is not chosen yet; the
-aarch64 port comes later.
+program, `test`, `[` and `env` too. The next gate, being designed, is
+Ubuntu parity: Relay behaves exactly like Ubuntu unless a difference is
+absolutely necessary. Its milestone 6 (hardening, 0.7.0) removes the
+silent differences, small bugs and message mismatches; its later
+milestones get specs of their own. The aarch64 port comes later.
 
 ## Where to read
 
@@ -35,7 +38,8 @@ aarch64 port comes later.
 | Commit and pull-request format | `CONTRIBUTING.md` |
 | Milestone 1's design (boot, kernel core, USB, ext2, shell) | `docs/superpowers/specs/2026-09-26-milestone-1-boot-shell-fs-design.md`, cited as "M1 §n" |
 | Milestones 2 and 3's design (programs, ABI, pipes, jobs, scripts) | `docs/superpowers/specs/2026-09-29-user-space-gate-design.md`, cited as "UG §n"; its §16 records every decision taken while planning |
-| Milestones 4 and 5's design (lists, `if`/`while`/`for`, `test`, redirection, environment) | `docs/superpowers/specs/2026-10-02-programmable-shell-gate-design.md`; its §15 records every decision taken while planning |
+| Milestones 4 and 5's design (lists, `if`/`while`/`for`, `test`, redirection, environment) | `docs/superpowers/specs/2026-10-02-programmable-shell-gate-design.md`, cited as "PSG §n"; its §15 records every decision taken while planning |
+| Milestone 6's design (Ubuntu parity: word splitting and globbing, scripts, `test` and `pwd` as built-ins, messages) | `docs/superpowers/specs/2026-11-29-ubuntu-parity-milestone-6-design.md`, cited as "UP §n"; its §15 records every decision taken while planning |
 | What each plan delivered | `docs/superpowers/plans/*-roadmap.md` and the plans beside them |
 | The hardware check and its history | `docs/hardware-test.md` |
 | The e2e scenario language | the module comment of `xtask/src/e2e.rs` |
