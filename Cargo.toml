@@ -21,7 +21,7 @@ crc32 = { path = "crates/crc32" }
 sysimg = { path = "crates/sysimg" }
 relay-rt = { path = "crates/relay-rt" }
 elf = { path = "crates/elf" }
-uefi = { version = "0.41", default-features = false }
+uefi = { version = "0.42", default-features = false }
 x86_64 = { version = "0.15.5", default-features = false, features = ["instructions"] }
 bitflags = "2"
 spin = { version = "0.12", default-features = false, features = ["mutex", "spin_mutex", "once"] }
